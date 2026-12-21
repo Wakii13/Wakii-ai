@@ -17,11 +17,20 @@ async function registerUser() {
     });
     const data = await res.json();
     if (res.ok) {
-        alert('Аккаунт создан! Твой ID: ' + data.user.id);
+        localStorage.setItem('wakii_saved_id', data.user.id);
+        alert('Аккаунт создан! Твой короткий ID: ' + data.user.id + ' (мы его запомнили)');
         switchAuth();
         document.getElementById('login-id').value = data.user.id;
     } else { alert(data.message); }
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+    const savedId = localStorage.getItem('wakii_saved_id');
+    if (savedId && document.getElementById('login-id')) {
+        document.getElementById('login-id').value = savedId;
+    }
+});
+
 
 async function loginUser() {
     const id = document.getElementById('login-id').value;
