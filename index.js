@@ -1,0 +1,143 @@
+import express, { response } from 'express'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { person } from './data.js'
+import { text } from 'stream/consumers'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const app = express()
+
+app.use(express.json())
+app.use(express.static(path.join(__dirname, 'public')))
+
+// Пользователи (Админ ID: 1, пароль: admin123)
+const users = [
+  { id: 1, ism: 'Abdu', yoshi: 13, parol: 'admin123', role: 'admin' },
+  ...person.map((p, index) => ({ ...p, id: index + 2, parol: '1234', role: 'user' }))
+]
+
+const aiLogs = []
+
+// 1. РЕГИСТРАЦИЯ
+app.post('/register', (req, res) => {
+  const { ism, yoshi, parol } = req.body
+  if (!ism || !yoshi || !parol) {
+    return res.status(400).json({ message: 'Заполните все поля!' })
+  }
+  const yangiOdam = { id: Date.now(), ism, yoshi, parol, role: 'user' }
+  users.push(yangiOdam)
+  res.status(201).json({ message: 'Успешно!', user: yangiOdam })
+})
+
+// 2. ВХОД
+app.post('/login', (req, res) => {
+  const { id, parol } = req.body
+  const user = users.find(u => u.id === Number(id) && u.parol === parol)
+  if (!user) return res.status(401).json({ message: 'Неверный ID или пароль!' })
+  res.json({ message: 'Добро пожаловать!', user })
+})
+
+// 3. ЛОГИ ВОПРОСОВ
+app.post('/api/log', (req, res) => {
+  const { userName, userId, question } = req.body
+  aiLogs.unshift({ userName, userId, question, time: new Date().toLocaleTimeString() })
+  res.json({ status: 'ok' })
+})
+
+// 4. УМНЫЙ ОТВЕТ ЧЕРЕЗ API-КЛЮЧ (GROQ)
+app.post('/api/chat', async (req, res) => {
+  const { question, userName } = req.body
+  const apiKey = process.env.GROQ_API_KEY
+
+  if (!apiKey) {
+    return res.json({ reply: 'API-ключ ещё не добавлен в настройки сервера Render 🔑' })
+  }
+
+  try {
+    const response = await fetch('https://groq.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          {
+            role: 'system',
+            content: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}.`
+          },
+          { role: 'user', content: question }
+        ]
+      })
+    })
+
+    const data = await response.json()
+    const reply = data.choices?.[0]?.message?.content || 'Не удалось получить ответ от ИИ 😅'
+    res.json({ reply })
+  } catch (err) {
+    res.status(500).json({ reply: 'Ошибка соединения с нейросетью 🔌' })
+  }
+})
+
+// 5. АДМИН-ПАНЕЛЬ
+app.get('/admin/data', (req, res) => {
+  res.json({ users, aiLogs })
+})
+
+app.delete('/admin/users/:id', (req, res) => {
+  const id = Number(req.params.id)
+  const targetUser = users.find(u => u.id === id)
+  if (!targetUser) return res.status(404).json({ message: 'Не найден!' })
+  if (targetUser.role === 'admin') return res.status(403).json({ message: 'Админа удалить нельзя!' })
+
+  const index = users.findIndex(u => u.id === id)
+  users.splice(index, 1)
+  res.json({ message: 'Удалено!' })
+})
+
+
+
+
+
+app.post('/api/chat', async (req, res) => {
+  const { question, userName } = req.body
+  const apiKey = process.env.GEMINI_API_KEY
+
+  if (!apiKey) {
+    return res.json({ reply: 'Ключ GEMINI_API_KEY ещё не добавлен в настройки Render 🔑' })
+  }
+
+  const host = 'https://googleapis.com'
+  const path = '/v1beta/models/gemini-2.5-flash:generateContent?key='
+  const url = host + path + apiKey
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              {
+                text: 'Ты — ассистент Wakii AI. Отвечай кратко и с эмодзи. Имя: ' + (userName || 'Друг') + '. Вопрос: ' + question
+              }
+            ]
+          }
+        ]
+      })
+    })
+
+    const data = await response.json()
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Не удалось получить ответ от Gemini 😅'
+    res.json({ reply })
+  } catch (err) {
+    res.status(500).json({ reply: 'Ошибка соединения с Gemini 🔌' })
+  }
+})
+
+const PORT = process.env.PORT || 4000
+app.listen(PORT, '0.0.0.0', () => console.log(`Wakii AI запущен --> http://localhost:${PORT}`))
+
+
