@@ -1,7 +1,6 @@
 import express, { response } from 'express'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { person } from './data.js'
 import { text } from 'stream/consumers'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -14,7 +13,6 @@ app.use(express.static(path.join(__dirname, 'public')))
 const users = [
   { id: 1, ism: 'Abdu', yoshi: 13, parol: 'admin123', role: 'admin' },
   { id: 2, ism: 'Super Admin', yoshi: 99, parol: 'super123', role: 'admin' },
-  ...person.map((p, index) => ({ ...p, id: index + 3, parol: '1234', role: 'user' }))
 ]
 
 
