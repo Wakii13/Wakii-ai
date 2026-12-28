@@ -1,4 +1,5 @@
 let currentUser = null;
+let chatHistory = [];
 
 function switchAuth() {
     document.getElementById('login-card').classList.toggle('hidden');
@@ -225,33 +226,41 @@ async function askAI() {
     } else if (checkWord(text, "ли ") || checkWord(text, "мне ")) {
         let replies = ["Безусловно, да! 🟢", "Я думаю, что нет... 🔴", "Пока неясно, попробуй спросить позже ⏳", "Звёзды говорят, что да! ✨", "Даже не думай об этом 🛑"];
         answer = replies[Math.floor(Math.random() * replies.length)];
-    } else {
-    const thinkingDiv = document.createElement('div');
-    thinkingDiv.className = 'message ai';
-    thinkingDiv.innerHTML = 'Думаю... ⚡';
-    container.appendChild(thinkingDiv);
-    container.scrollTop = container.scrollHeight;
+        } else {
+        const thinkingDiv = document.createElement('div');
+        thinkingDiv.className = 'message ai';
+        thinkingDiv.innerHTML = 'Думаю... ⚡';
+        container.appendChild(thinkingDiv);
+        container.scrollTop = container.scrollHeight;
 
-    try {
-        const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                question: rawText,
-                userName: currentUser ? currentUser.ism : 'Друг'
-            })
-        });
-        const data = await res.json();
-        thinkingDiv.innerHTML = data.reply.replace(/\n/g, '<br>');
-    } catch (e) {
-        thinkingDiv.innerHTML = 'Ошибка связи с сервером 😅';
+        chatHistory.push({ role: 'user', text: rawText });
+        if (chatHistory.length > 10) chatHistory.shift();
+
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: rawText,
+                    userName: currentUser ? currentUser.ism : 'Друг',
+                    history: chatHistory
+                })
+            });
+            const data = await res.json();
+            thinkingDiv.innerHTML = data.reply.replace(/\n/g, '<br>');
+
+            chatHistory.push({ role: 'model', text: data.reply });
+            if (chatHistory.length > 10) chatHistory.shift();
+        } catch (e) {
+            thinkingDiv.innerHTML = 'Ошибка связи с сервером 😅';
+        }
+
+        inputElement.value = "";
+        inputElement.focus();
+        container.scrollTop = container.scrollHeight;
+        return;
     }
 
-    inputElement.value = "";
-    inputElement.focus();
-    container.scrollTop = container.scrollHeight;
-    return;
-}
 
 
     setTimeout(() => {
