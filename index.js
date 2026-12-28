@@ -21,18 +21,32 @@ const aiLogs = []
 
 // 1. РЕГИСТРАЦИЯ
 app.post('/api/chat', async (req, res) => {
-  const { question, userName } = req.body
+  const { question, userName, history } = req.body
 
   if (!process.env.GEMINI_API_KEY) {
     return res.json({ reply: 'Ключ GEMINI_API_KEY ещё не добавлен в настройки Render 🔑' })
   }
 
+  // Склеиваем историю переписки в понятный текст для нейросети
+  const dialogContext = Array.isArray(history)
+    ? history.map(m => `${m.role === 'user' ? (userName || 'Пользователь') : 'Wakii AI'}: ${m.text}`).join('\n')
+    : ''
+
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
-      contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}. Вопрос: ${question}`
+      contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}\nОтветь с учётом контекста переписки.`
     })
+
+    const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
+    res.json({ reply })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ reply: 'Ошибка Gemini: ' + err.message })
+  }
+})
+
 
 
     const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
