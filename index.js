@@ -2,6 +2,7 @@ import express, { response } from 'express'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { text } from 'stream/consumers'
+import { GoogleGenAI } from '@google/genai'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
