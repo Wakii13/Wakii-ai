@@ -28,17 +28,17 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
-    const ai = new GoogleGenAI({})
-    const interaction = await ai.interactions.create({
-      model: 'gemini-4-hydrogen',
-      input: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}. Вопрос: ${question}`
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}. Вопрос: ${question}`
     })
 
-    const reply = interaction.output_text || 'Не удалось получить ответ от Gemini 😅'
+    const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
     res.json({ reply })
   } catch (err) {
     console.error(err)
-    res.status(500).json({ reply: 'Ошибка соединения с Gemini 🔌' })
+    res.status(500).json({ reply: 'Ошибка Gemini: ' + err.message })
   }
 })
 
