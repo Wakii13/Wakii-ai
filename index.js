@@ -19,7 +19,6 @@ const users = [
 
 const aiLogs = []
 
-// 1. РЕГИСТРАЦИЯ
 app.post('/api/chat', async (req, res) => {
   const { question, userName, history } = req.body
 
@@ -38,16 +37,6 @@ app.post('/api/chat', async (req, res) => {
       model: 'gemini-3.5-flash-lite',
       contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}\nОтветь с учётом контекста переписки.`
     })
-
-    const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
-    res.json({ reply })
-  } catch (err) {
-    console.error(err)
-    res.status(500).json({ reply: 'Ошибка Gemini: ' + err.message })
-  }
-})
-
-
 
     const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
     res.json({ reply })
