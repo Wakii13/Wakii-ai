@@ -30,9 +30,10 @@ app.post('/api/chat', async (req, res) => {
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}. Вопрос: ${question}`
     })
+
 
     const reply = response.text || 'Не удалось получить ответ от Gemini 😅'
     res.json({ reply })
