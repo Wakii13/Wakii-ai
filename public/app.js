@@ -134,7 +134,7 @@ async function askAI() {
         ];
         answer = replies[Math.floor(Math.random() * replies.length)];
     } else if (text.includes("какой твой любимый цвет")) {
-        answer = "Мой любимый цвет — <b>неоновый синий</b> и <b>фиолетовый</b>, прямо как в интерфейсе Tech Now! 🌌";
+        answer = "Мой любимый цвет — <b>неоновый синий</b> и <b>фиолетовый</b>, прямо как в интерфейсе Wakii! 🌌";
     } else if (text.includes("ты умный")) {
         answer = "Я развиваюсь с каждым твоим коммитом! Математику и переводы я уже знаю отлично, а дальше — больше! 🚀";
     } else if (text.includes("какой сегодня год")) {
@@ -149,7 +149,7 @@ async function askAI() {
     } else if (text.includes("я устал") || text.includes("тяжелый день")) {
         answer = "Ох, присядь, отдохни. Закрой ноутбук, включи любимую музыку или поиграй свою любимую игру. Отдых — это важно! 🎮☕";
     } else if (text.includes("круто") || text.includes("класс")) {
-        answer = "Да-а, Tech Now AI работает на полную мощность! 😎⚡";
+        answer = "Да-а, Wakii AI работает на полную мощность! 😎⚡";
     }     else if (checkWord(text, "кто ты") || checkWord(text, "робот") || checkWord(text, "бот")) {
         let replies = ["Я ваш ИИ помощник 🤖", "Я ии помощник", "Я интеллектуальная система ⚡"];
         answer = replies[Math.floor(Math.random() * replies.length)];
