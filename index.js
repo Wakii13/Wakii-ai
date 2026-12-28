@@ -20,15 +20,28 @@ const users = [
 const aiLogs = []
 
 // 1. РЕГИСТРАЦИЯ
-app.post('/register', (req, res) => {
-  const { ism, yoshi, parol } = req.body
-  if (!ism || !yoshi || !parol) {
-    return res.status(400).json({ message: 'Заполните все поля!' })
+app.post('/api/chat', async (req, res) => {
+  const { question, userName } = req.body
+
+  if (!process.env.GEMINI_API_KEY) {
+    return res.json({ reply: 'Ключ GEMINI_API_KEY ещё не добавлен в настройки Render 🔑' })
   }
-  const yangiOdam = { id: Date.now(), ism, yoshi, parol, role: 'user' }
-  users.push(yangiOdam)
-  res.status(201).json({ message: 'Успешно!', user: yangiOdam })
+
+  try {
+    const ai = new GoogleGenAI({})
+    const interaction = await ai.interactions.create({
+      model: 'gemini-4-hydrogen',
+      input: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Пользователя зовут ${userName || 'Друг'}. Вопрос: ${question}`
+    })
+
+    const reply = interaction.output_text || 'Не удалось получить ответ от Gemini 😅'
+    res.json({ reply })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ reply: 'Ошибка соединения с Gemini 🔌' })
+  }
 })
+
 
 // 2. ВХОД
 app.post('/login', (req, res) => {
