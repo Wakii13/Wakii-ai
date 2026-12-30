@@ -283,18 +283,48 @@ function checkWord(userText, myWord) {
 }
 
 function typeWriter(element, rawText, speed = 15) {
-    // Превращаем Markdown (**жирный**, *курсив*, переносы строк) в красивый HTML
-    let formatted = rawText
+    // 1. Сначала находим блоки кода ```...``` и превращаем < и > в безопасный текст, чтобы браузер не рисовал реальные кнопки
+    let codeBlocks = [];
+    let processed = rawText.replace(/```(\w*)\n([\s\(\S\)]*?)```/g, (match, lang, code) => {
+        let escapedCode = code
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        let label = lang ? lang.toUpperCase() : 'CODE';
+        let blockHtml = `<div style="background:#0d0d17;border:1px solid #2b2b45;border-radius:8px;padding:10px;margin:8px 0;font-family:monospace;font-size:13px;overflow-x:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#6b6b8d;font-size:11px;"><span>${label}</span><button onclick="copyCodeBlock(this)" style="background:#1e1e32;color:#00d4ff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:11px;">📋 Копировать</button></div><pre style="margin:0;white-space:pre-wrap;color:#e2e8f0;">${escapedCode}</pre></div>`;
+        codeBlocks.push(blockHtml);
+        return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
+    });
+
+    // 2. Обычный текст форматируем (**жирный**, *курсив*, переносы строк)
+    let formatted = processed
         .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
         .replace(/\*(.*?)\*/g, '<i>$1</i>')
         .replace(/\n/g, '<br>');
+
+    // 3. Возвращаем красивые карточки с кодом на место
+    codeBlocks.forEach((block, idx) => {
+        formatted = formatted.replace(`__CODE_BLOCK_${idx}__`, block);
+    });
 
     element.innerHTML = '';
     let i = 0;
 
     function step() {
         if (i < formatted.length) {
-            // Если встречается HTML-тег (например, <b> или <br>), вставляем его целиком сразу
+            // Если встречается готовый блок кода — вставляем его целиком сразу
+            if (formatted.startsWith('<div style="background:#0d0d17', i)) {
+                let endBlock = formatted.indexOf('</pre></div>', i);
+                if (endBlock !== -1) {
+                    element.innerHTML += formatted.slice(i, endBlock + 12);
+                    i = endBlock + 12;
+                    const container = document.getElementById('messages');
+                    container.scrollTop = container.scrollHeight;
+                    setTimeout(step, speed);
+                    return;
+                }
+            }
+            // Если встречается обычный HTML-тег (<b>, <i>, <br>), вставляем его целиком
             if (formatted[i] === '<') {
                 let closeIdx = formatted.indexOf('>', i);
                 if (closeIdx !== -1) {
@@ -312,4 +342,11 @@ function typeWriter(element, rawText, speed = 15) {
         }
     }
     step();
+}
+
+function copyCodeBlock(btn) {
+    const codeText = btn.parentElement.nextElementSibling.innerText;
+    navigator.clipboard.writeText(codeText);
+    btn.innerText = '✅ Скопировано!';
+    setTimeout(() => { btn.innerText = '📋 Копировать'; }, 2000);
 }
