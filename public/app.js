@@ -226,7 +226,7 @@ async function askAI() {
     } else if (checkWord(text, "ли ") || checkWord(text, "мне ")) {
         let replies = ["Безусловно, да! 🟢", "Я думаю, что нет... 🔴", "Пока неясно, попробуй спросить позже ⏳", "Звёзды говорят, что да! ✨", "Даже не думай об этом 🛑"];
         answer = replies[Math.floor(Math.random() * replies.length)];
-        }     } else {
+        }   else {
         const thinkingDiv = document.createElement('div');
         thinkingDiv.className = 'message ai';
         thinkingDiv.innerHTML = 'Думаю... ⚡';
