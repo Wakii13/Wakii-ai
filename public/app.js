@@ -174,7 +174,7 @@ async function askAI() {
         } else {
             answer = "Напиши, пожалуйста, два числа, например: '5 на 6' 🤔";
         }
-    } else if (/\d+/.test(text) && (checkWord(text, "раздел") || checkWord(text, "подел")) {
+    } else if (/\d+/.test(text) && (checkWord(text, "раздел") || checkWord(text, "подел"))) {
         let numbers = text.match(/\d+/g);
         if (numbers && numbers.length === 2) {
             if (Number(numbers[1]) === 0) {
@@ -183,12 +183,12 @@ async function askAI() {
                 answer = `Готово! ${Number(numbers[0])} разделить на ${Number(numbers[1])} будет ${Number(numbers[0]) / Number(numbers[1])} ➗`;
             }
         }
-    } else if (/\d+/.test(text) && (checkWord(text, "плюс") || checkWord(text, "прибав") || checkWord(text, "слож") || checkWord(text, " и ")) {
+    } else if (/\d+/.test(text) && (checkWord(text, "плюс") || checkWord(text, "прибав") || checkWord(text, "слож") || checkWord(text, " и "))) {
         let numbers = text.match(/\d+/g);
         if (numbers && numbers.length === 2) {
             answer = `Результат сложения: ${Number(numbers[0])} плюс ${Number(numbers[1])} будет ${Number(numbers[0]) + Number(numbers[1])} ➕`;
         }
-    } else if (/\d+/.test(text) && (checkWord(text, "минус") || checkWord(text, "вычес") || checkWord(text, "отним")) {
+    } else if (/\d+/.test(text) && (checkWord(text, "минус") || checkWord(text, "вычес") || checkWord(text, "отним"))) {
         let numbers = text.match(/\d+/g);
         if (numbers && numbers.length === 2) {
             answer = `Без проблем! Если от ${Number(numbers[0])} отнять ${Number(numbers[1])}, получится ${Number(numbers[0]) - Number(numbers[1])} ➖`;
