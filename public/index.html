@@ -31,6 +31,9 @@
         .input-box { background: #121224; border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 14px; display: flex; align-items: center; padding: 10px 15px; }
         .input-box input { flex: 1; background: none; border: none; color: #fff; font-size: 16px; outline: none; }
         .send-btn { background: #00d4ff; color: #05050a; border: none; width: 36px; height: 36px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .mic-btn {background: #1f1f3a; color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.3); width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-right: 8px; transition: 0.2s;}
+        .mic-btn.recording { background: #ef4444; color: #fff; border-color: #ef4444; animation: pulseMic 1s infinite;}
+        @keyframes pulseMic { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
         .admin-view { flex: 1; padding: 30px; overflow-y: auto; }
         .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
         .admin-box { background: #0b0b16; border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 14px; padding: 20px; }
@@ -38,6 +41,7 @@
         .del-user-btn { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
         .mobile-admin-btn { display: none; background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
         @media (max-width: 768px) { .sidebar { display: none; } .mobile-admin-btn { display: inline-block; } .input-container { padding-bottom: 65px; } }
+        
     </style>
 </head>
 <body>
@@ -107,6 +111,7 @@
         <div class="input-container" id="chat-input-area">
             <div class="input-box">
                 <input type="text" id="question" placeholder="Спросить у Wakii AI..." onkeydown="if(event.key === 'Enter') askAI()">
+                <button class="mic-btn" id="mic-btn" onclick="startVoiceInput()" title="Голосовой ввод">🎤</button>
                 <button class="send-btn" onclick="askAI()">➔</button>
             </div>
         </div>
