@@ -226,7 +226,7 @@ async function askAI() {
     } else if (checkWord(text, "ли ") || checkWord(text, "мне ")) {
         let replies = ["Безусловно, да! 🟢", "Я думаю, что нет... 🔴", "Пока неясно, попробуй спросить позже ⏳", "Звёзды говорят, что да! ✨", "Даже не думай об этом 🛑"];
         answer = replies[Math.floor(Math.random() * replies.length)];
-        } else {
+        }     } else {
         const thinkingDiv = document.createElement('div');
         thinkingDiv.className = 'message ai';
         thinkingDiv.innerHTML = 'Думаю... ⚡';
@@ -247,7 +247,7 @@ async function askAI() {
                 })
             });
             const data = await res.json();
-            thinkingDiv.innerHTML = data.reply.replace(/\n/g, '<br>');
+            typeWriter(thinkingDiv, data.reply, 12);
 
             chatHistory.push({ role: 'model', text: data.reply });
             if (chatHistory.length > 10) chatHistory.shift();
@@ -269,9 +269,8 @@ async function askAI() {
     setTimeout(() => {
         const aiDiv = document.createElement('div');
         aiDiv.className = 'message ai';
-        aiDiv.innerHTML = answer;
         container.appendChild(aiDiv);
-        container.scrollTop = container.scrollHeight;
+        typeWriter(aiDiv, answer, 18);
     }, 400);
 
     inputElement.value = "";
@@ -283,3 +282,34 @@ function checkWord(userText, myWord) {
     return userText.includes(myWord);
 }
 
+function typeWriter(element, rawText, speed = 15) {
+    // Превращаем Markdown (**жирный**, *курсив*, переносы строк) в красивый HTML
+    let formatted = rawText
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/\*(.*?)\*/g, '<i>$1</i>')
+        .replace(/\n/g, '<br>');
+
+    element.innerHTML = '';
+    let i = 0;
+
+    function step() {
+        if (i < formatted.length) {
+            // Если встречается HTML-тег (например, <b> или <br>), вставляем его целиком сразу
+            if (formatted[i] === '<') {
+                let closeIdx = formatted.indexOf('>', i);
+                if (closeIdx !== -1) {
+                    element.innerHTML += formatted.slice(i, closeIdx + 1);
+                    i = closeIdx + 1;
+                    setTimeout(step, speed);
+                    return;
+                }
+            }
+            element.innerHTML += formatted[i];
+            i++;
+            const container = document.getElementById('messages');
+            container.scrollTop = container.scrollHeight;
+            setTimeout(step, speed);
+        }
+    }
+    step();
+}
