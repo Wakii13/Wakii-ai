@@ -350,6 +350,7 @@ function copyCodeBlock(btn) {
 
 let recognition = null;
 let isRecording = false;
+let manualStop = false;
 
 function startVoiceInput() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -361,19 +362,25 @@ function startVoiceInput() {
     const micBtn = document.getElementById('mic-btn');
     const input = document.getElementById('question');
 
+    // Если запись уже идёт — останавливаем вручную при повторном клике
     if (isRecording && recognition) {
+        manualStop = true;
         recognition.stop();
         return;
     }
 
+    manualStop = false;
     recognition = new SpeechRecognition();
     recognition.lang = 'ru-RU';
+    recognition.continuous = true;     // Не выключаться при паузах в речи!
     recognition.interimResults = true;
+
+    let savedBeforeVoice = input.value ? input.value + ' ' : '';
 
     recognition.onstart = () => {
         isRecording = true;
         micBtn.classList.add('recording');
-        input.placeholder = 'Говорите... 🎙️';
+        input.placeholder = 'Слушаю... Нажми 🎤 чтобы остановить';
     };
 
     recognition.onresult = (event) => {
@@ -381,7 +388,7 @@ function startVoiceInput() {
         for (let i = 0; i < event.results.length; i++) {
             transcript += event.results[i][0].transcript;
         }
-        input.value = transcript;
+        input.value = savedBeforeVoice + transcript;
     };
 
     recognition.onerror = () => {
@@ -391,6 +398,12 @@ function startVoiceInput() {
     };
 
     recognition.onend = () => {
+        // Если браузер сам прервал запись по таймауту, а ты не нажимал стоп — перезапускаем!
+        if (!manualStop && isRecording) {
+            savedBeforeVoice = input.value ? input.value + ' ' : '';
+            try { recognition.start(); } catch (e) {}
+            return;
+        }
         isRecording = false;
         micBtn.classList.remove('recording');
         input.placeholder = 'Спросить у Wakii AI...';
@@ -399,5 +412,3 @@ function startVoiceInput() {
 
     recognition.start();
 }
-
-
