@@ -347,3 +347,57 @@ function copyCodeBlock(btn) {
     btn.innerText = '✅ Скопировано!';
     setTimeout(() => { btn.innerText = '📋 Копировать'; }, 2000);
 }
+
+let recognition = null;
+let isRecording = false;
+
+function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        alert('Твой браузер не поддерживает голосовой ввод 😅 Попробуй Google Chrome или Edge!');
+        return;
+    }
+
+    const micBtn = document.getElementById('mic-btn');
+    const input = document.getElementById('question');
+
+    if (isRecording && recognition) {
+        recognition.stop();
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        input.placeholder = 'Говорите... 🎙️';
+    };
+
+    recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        input.value = transcript;
+    };
+
+    recognition.onerror = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        input.placeholder = 'Спросить у Wakii AI...';
+    };
+
+    recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        input.placeholder = 'Спросить у Wakii AI...';
+        input.focus();
+    };
+
+    recognition.start();
+}
+
+
