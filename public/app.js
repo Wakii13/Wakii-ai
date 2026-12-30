@@ -167,7 +167,7 @@ async function askAI() {
         answer = "Кот на английском будет: cat 🐱";
     } else if (checkWord(text, "переведи собака")) {
         answer = "Собака на английском будет: dog 🐶";
-    } else if (/\d+/.test(text) && (checkWord(text, "умнож") || checkWord(text, " на ")) {
+    } else if (/\d+/.test(text) && (checkWord(text, "умнож") || checkWord(text, " на "))) {
         let numbers = text.match(/\d+/g);
         if (numbers && numbers.length === 2) {
             answer = `Легко! ${Number(numbers[0])} умножить на ${Number(numbers[1])} будет равняться ${Number(numbers[0]) * Number(numbers[1])} 🧮`;
