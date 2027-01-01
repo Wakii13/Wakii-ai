@@ -1,5 +1,6 @@
 let currentUser = null;
 let chatHistory = [];
+let attachedFile = null;
 
 function switchAuth() {
     document.getElementById('login-card').classList.toggle('hidden');
@@ -99,25 +100,38 @@ async function askAI() {
     let rawText = inputElement.value.trim();
     let text = rawText.toLowerCase();
 
-    if (text === "") return;
+    if (text === "" && !attachedFile) return;
+
+    const currentAttachment = attachedFile;
+    clearAttachment(); // Очищаем превью после отправки
+
+    const displayQuestion = rawText || (currentAttachment ? `Посмотри файл: ${currentAttachment.name}` : '');
 
     if (currentUser) {
         fetch('/api/log', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userName: currentUser.ism, userId: currentUser.id, question: rawText })
+            body: JSON.stringify({ userName: currentUser.ism, userId: currentUser.id, question: displayQuestion })
         });
     }
 
     const container = document.getElementById('messages');
     const userDiv = document.createElement('div');
     userDiv.className = 'message user';
-    userDiv.textContent = rawText;
-    container.appendChild(userDiv);
 
+    if (currentAttachment) {
+        if (currentAttachment.isImage) {
+            userDiv.innerHTML = `<img src="${currentAttachment.data}" style="max-width:220px;border-radius:10px;display:block;margin-bottom:${rawText ? '8px' : '0'};">` + (rawText ? rawText.replace(/</g, '&lt;') : '');
+        } else {
+            userDiv.innerHTML = `<div style="font-size:12px;color:#00d4ff;margin-bottom:4px;">📄 ${currentAttachment.name}</div>` + (rawText ? rawText.replace(/</g, '&lt;') : '');
+        }
+    } else {
+        userDiv.textContent = rawText;
+    }
+    container.appendChild(userDiv);
     let answer = "";
 
-    if (text.includes("привет") || text.includes("салам")) {
+    if ((!currentAttachment && text.includes("привет") || text.includes("салам"))) {
         let replies = ["Привет хозяин 😎", "Здравствуйте ⚡", "Рад вас видеть 🤖", "Добро пожаловать 🚀"];
         answer = replies[Math.floor(Math.random() * replies.length)];
     } else if (text.includes("уровень энергии") || text.includes("ты устал") || text.includes("энергия")) {
@@ -238,9 +252,10 @@ async function askAI() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    question: rawText,
+                    question: displayQuestion,
                     userName: currentUser ? currentUser.ism : 'Друг',
-                    history: chatHistory
+                    history: chatHistory,
+                    attachment: currentAttachment
                 })
             });
             const data = await res.json();
@@ -412,3 +427,69 @@ function startVoiceInput() {
 
     recognition.start();
 }
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    processAttachedFile(file);
+    event.target.value = '';
+}
+
+function processAttachedFile(file) {
+    if (file.size > 8 * 1024 * 1024) {
+        alert('Файл слишком большой! Максимум 8 МБ 😅');
+        return;
+    }
+
+    const isImage = file.type.startsWith('image/');
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+        attachedFile = {
+            name: file.name || 'Скриншот.png',
+            mimeType: file.type || 'text/plain',
+            data: e.target.result,
+            isImage: isImage
+        };
+        renderPreviewBar();
+    };
+
+    if (isImage) {
+        reader.readAsDataURL(file);
+    } else {
+        reader.readAsText(file);
+    }
+}
+
+function renderPreviewBar() {
+    const bar = document.getElementById('file-preview-bar');
+    if (!attachedFile) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+    }
+    bar.classList.remove('hidden');
+    if (attachedFile.isImage) {
+        bar.innerHTML = `<img src="${attachedFile.data}"><span>🖼️ ${attachedFile.name}</span><button class="remove-file-btn" onclick="clearAttachment()">✖</button>`;
+    } else {
+        bar.innerHTML = `<span>📄 ${attachedFile.name}</span><button class="remove-file-btn" onclick="clearAttachment()">✖</button>`;
+    }
+}
+
+function clearAttachment() {
+    attachedFile = null;
+    renderPreviewBar();
+}
+
+// Поддержка вставки скриншота через Ctrl + V
+window.addEventListener('paste', (e) => {
+    if (!e.clipboardData || !e.clipboardData.items) return;
+    for (let item of e.clipboardData.items) {
+        if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) processAttachedFile(file);
+            break;
+        }
+    }
+});
+
