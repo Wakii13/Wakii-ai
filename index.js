@@ -20,17 +20,26 @@ const users = [
 const aiLogs = []
 
 app.post('/api/chat', async (req, res) => {
-  const { question, userName, history, attachment } = req.body
+  const { question, userName, history, attachment, mode } = req.body
 
   if (!process.env.GEMINI_API_KEY) {
     return res.json({ reply: 'Ключ GEMINI_API_KEY ещё не добавлен в настройки Render 🔑' })
   }
 
+  const personalities = {
+    friend: 'Ты — дружелюбный, весёлый ИИ-друг и напарник по программированию Wakii AI. Общайся на "ты", шути, используй эмодзи и поддерживай беседу.',
+    jarvis: 'Ты — высокотехнологичный искусственный интеллект ДЖАРВИС (как у Тони Старка). Обращайся к пользователю исключительно на "вы" и называй "сэр" (или "Создатель", если это Abdu). Говори вежливо, технологично, с лёгкой британской иронией.',
+    teacher: 'Ты — терпеливый и мудрый репетитор Wakii AI. Не давай готовый ответ сразу, а объясняй тему по шагам простыми словами с понятными примерами, чтобы ученик сам во всём разобрался.',
+    short: 'Ты — максимально лаконичный ассистент Wakii AI. Отвечай строго по сути в 1–3 предложения или давай только готовый код. Никаких приветствий, воды и лишних эмодзи.'
+  }
+
+  const chosenStyle = personalities[mode] || personalities.friend
+
   const dialogContext = Array.isArray(history)
     ? history.map(m => `${m.role === 'user' ? (userName || 'Пользователь') : 'Wakii AI'}: ${m.text}`).join('\n')
     : ''
 
-  let promptText = `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Твой создатель — Abdu (если тебе пишет Abdu, можешь с юмором называть его Создателем или Батей). Сейчас тебе пишет: ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}`
+  let promptText = `${chosenStyle} Твой создатель — Abdu. Сейчас тебе пишет: ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}`
 
   // Формируем содержимое для Gemini (текст + картинка или текст файла)
   let contentsPayload = []
