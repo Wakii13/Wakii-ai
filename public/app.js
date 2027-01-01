@@ -255,7 +255,8 @@ async function askAI() {
                     question: displayQuestion,
                     userName: currentUser ? currentUser.ism : 'Друг',
                     history: chatHistory,
-                    attachment: currentAttachment
+                    attachment: currentAttachment,
+                    mode: document.getElementById('ai-mode') ? document.getElementById('ai-mode').value : 'friend'
                 })
             });
             const data = await res.json();
