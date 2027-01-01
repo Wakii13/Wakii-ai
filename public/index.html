@@ -23,6 +23,8 @@
         .chat-header { padding: 15px 30px; border-bottom: 1px solid rgba(0, 212, 255, 0.1); display: flex; align-items: center; justify-content: space-between; background: rgba(11, 11, 22, 0.6); }
         .logo-text { font-weight: bold; font-size: 22px; background: linear-gradient(to right, #fff, #00d4ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
         .logo-badge { margin-left: 12px; font-family: monospace; font-size: 11px; background: rgba(157, 78, 221, 0.2); color: #9d4edd; padding: 3px 8px; border-radius: 5px; }
+        .mode-select { background: #121224; color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.35); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; outline: none; cursor: pointer; margin-left: 12px; }
+        .mode-select option { background: #0b0b16; color: #fff; }
         .messages-container { flex: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
         .message { max-width: 70%; padding: 14px 18px; border-radius: 15px; line-height: 1.5; font-size: 15px; }
         .message.user { background: #16162a; align-self: flex-end; color: #e0e0ff; }
@@ -88,6 +90,13 @@
             <div style="display:flex; align-items:center;">
                 <div class="logo-text">Wakii AI</div>
                 <div class="logo-badge">v1.0.0 AI PRO</div>
+                <select class="mode-select" id="ai-mode" title="Характер Wakii AI">
+                    <option value="friend">😎 Друг-разработчик</option>
+                    <option value="jarvis">🤖 Джарвис (Сэр)</option>
+                    <option value="teacher">👨‍🏫 Репетитор</option>
+                    <option value="short">⚡ Кратко и по делу</option>
+                </select>
+
             </div>
             <div>
                 <button class="mobile-admin-btn hidden" id="mob-admin-btn" onclick="toggleMobileAdmin()">👑 Админка</button>
