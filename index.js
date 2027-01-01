@@ -7,7 +7,7 @@ import { GoogleGenAI } from '@google/genai'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const app = express()
 
-app.use(express.json())
+app.use(express.json({ limit: '10mb' }))
 app.use(express.static(path.join(__dirname, 'public')))
 
 // Пользователи (Админ ID: 1, пароль: admin123)
@@ -20,7 +20,7 @@ const users = [
 const aiLogs = []
 
 app.post('/api/chat', async (req, res) => {
-  const { question, userName, history } = req.body
+  const { question, userName, history, attachment } = req.body
 
   if (!process.env.GEMINI_API_KEY) {
     return res.json({ reply: 'Ключ GEMINI_API_KEY ещё не добавлен в настройки Render 🔑' })
@@ -30,11 +30,34 @@ app.post('/api/chat', async (req, res) => {
     ? history.map(m => `${m.role === 'user' ? (userName || 'Пользователь') : 'Wakii AI'}: ${m.text}`).join('\n')
     : ''
 
+  let promptText = `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Твой создатель — Abdu (если тебе пишет Abdu, можешь с юмором называть его Создателем или Батей). Сейчас тебе пишет: ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}`
+
+  // Формируем содержимое для Gemini (текст + картинка или текст файла)
+  let contentsPayload = []
+
+  if (attachment) {
+    if (attachment.isImage && attachment.data) {
+      // Вырезаем заголовок "data:image/png;base64," и оставляем чистый Base64
+      const base64Data = attachment.data.split(',')[1]
+      contentsPayload.push({
+        inlineData: {
+          mimeType: attachment.mimeType || 'image/png',
+          data: base64Data
+        }
+      })
+      promptText += '\nПользователь прикрепил изображение. Внимательно рассмотри его и ответь на вопрос.'
+    } else if (!attachment.isImage && attachment.data) {
+      promptText += `\n\nПользователь прикрепил файл "${attachment.name}" со следующим содержимым:\n\`\`\`\n${attachment.data}\n\`\`\`\nПроанализируй этот файл и ответь на вопрос.`
+    }
+  }
+
+  contentsPayload.push(promptText)
+
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
-      contents: `Ты — дружелюбный и умный ассистент Wakii AI. Отвечай кратко, по делу и с эмодзи. Твой создатель — Abdu (если тебе пишет Abdu, можешь с юмором называть его Создателем или Батей). Сейчас тебе пишет: ${userName || 'Друг'}.\n\nИстория переписки:\n${dialogContext}\n\nНовое сообщение от пользователя: ${question}\nОтветь с учётом контекста переписки.`
+      contents: contentsPayload
     })
 
     const reply = response.text
